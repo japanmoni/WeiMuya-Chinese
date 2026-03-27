@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>普通话 — LCM Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--surface:#141416;--card:#1a1a1e;--border:#2a2a30;
+  --red:#c0392b;--gold:#d4a017;--gold-light:#e8c040;
+  --text:#e8e4dc;--muted:#7a7570;--faint:#3a3830;
+  --correct:#2ecc71;--wrong:#e74c3c;--warn:#f39c12;
+  --font-serif:'Crimson Pro',serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --font-zh:'Noto Serif SC',serif;
+}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:var(--font-serif);min-height:100vh;overflow-x:hidden}
+
+/* ── NAV ── */
+#nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:100}
+#nav .logo{font-size:1.1rem;letter-spacing:.08em;color:var(--gold);font-family:var(--font-mono)}
+#nav .logo span{color:var(--muted)}
+.nav-tabs{display:flex;gap:.25rem}
+.nav-tab{background:none;border:1px solid transparent;padding:.4rem 1rem;color:var(--muted);cursor:pointer;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;border-radius:4px;transition:all .2s}
+.nav-tab:hover{color:var(--text);border-color:var(--border)}
+.nav-tab.active{color:var(--gold);border-color:var(--gold);background:rgba(212,160,23,.08)}
+#day-badge{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);padding:.3rem .8rem;border:1px solid var(--border);border-radius:20px}
+#day-badge span{color:var(--gold-light)}
+
+/* ── PAGES ── */
+.page{display:none;min-height:calc(100vh - 61px)}
+.page.active{display:block}
+
+/* ── DASHBOARD ── */
+#page-home{padding:2rem}
+.home-hero{text-align:center;padding:2rem 0 3rem}
+.home-hero h1{font-family:var(--font-zh);font-size:3.5rem;color:var(--text);line-height:1.1}
+.home-hero p{font-size:1.1rem;color:var(--muted);margin-top:.5rem;font-style:italic}
+.streak-row{display:flex;gap:1rem;justify-content:center;margin:1.5rem 0}
+.streak-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-align:center;min-width:100px}
+.streak-card .num{font-size:2rem;font-weight:600;color:var(--gold);font-family:var(--font-mono)}
+.streak-card .lbl{font-size:.7rem;color:var(--muted);letter-spacing:.08em;margin-top:.2rem}
+.path-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:700px;margin:0 auto}
+.path-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.path-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.path-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.path-card.vocab::before{background:var(--red)}
+.path-card.build::before{background:var(--gold)}
+.path-card.drill::before{background:#2980b9}
+.path-card.import::before{background:#8e44ad}
+.path-card h3{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem}
+.path-card .title{font-size:1.3rem;color:var(--text);margin-bottom:.5rem}
+.path-card .desc{font-size:.85rem;color:var(--muted);line-height:1.5}
+.path-card .badge{position:absolute;top:1rem;right:1rem;font-family:var(--font-mono);font-size:.65rem;padding:.2rem .6rem;border-radius:20px}
+.path-card .prog-bar{height:3px;background:var(--faint);border-radius:2px;margin-top:1rem;overflow:hidden}
+.path-card .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s}
+
+/* 30-day plan */
+.plan-section{max-width:700px;margin:2rem auto 0}
+.plan-section h2{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.1em;color:var(--muted);margin-bottom:1rem}
+.week-row{display:flex;gap:4px;margin-bottom:.5rem;align-items:center}
+.week-label{font-family:var(--font-mono);font-size:.65rem;color:var(--muted);width:50px}
+.day-dot{width:28px;height:28px;border-radius:6px;border:1px solid var(--faint);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-family:var(--font-mono);color:var(--faint);cursor:default;transition:all .2s;position:relative}
+.day-dot.done{background:var(--gold);border-color:var(--gold);color:#000}
+.day-dot.today{border-color:var(--gold-light);color:var(--gold-light)}
+.day-dot.future{color:var(--faint)}
+.day-dot .tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);padding:.4rem .6rem;border-radius:6px;font-size:.65rem;color:var(--text);white-space:nowrap;z-index:10}
+.day-dot:hover .tooltip{display:block}
+
+/* ── VOCAB MODULE ── */
+#page-vocab{padding:1.5rem 2rem;max-width:680px;margin:0 auto}
+.module-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.module-header h2{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.1em;color:var(--muted)}
+.lesson-filter{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem}
+.filter-btn{background:none;border:1px solid var(--border);padding:.3rem .8rem;color:var(--muted);cursor:pointer;font-family:var(--font-mono);font-size:.65rem;letter-spacing:.06em;border-radius:4px;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold)}
+.mode-tabs{display:flex;gap:.4rem;margin-bottom:1.5rem}
+.mode-tab{flex:1;background:var(--card);border:1px solid var(--border);padding:.6rem;font-family:var(--font-mono);font-size:.68rem;color:var(--muted);cursor:pointer;border-radius:6px;text-align:center;transition:all .15s;letter-spacing:.06em}
+.mode-tab.active{background:rgba(212,160,23,.12);border-color:var(--gold);color:var(--gold)}
+.progress-bar{height:2px;background:var(--faint);border-radius:1px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:1px;transition:width .4s}
+.card-meta{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.68rem;color:var(--muted);margin-bottom:1.5rem}
+.flashcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2.5rem 2rem;text-align:center;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:transform .15s}
+.flashcard::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.fc-badge{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.1em;color:var(--muted);border:1px solid var(--border);padding:.2rem .7rem;border-radius:20px;margin-bottom:1.2rem}
+.fc-char{font-family:var(--font-zh);font-size:5rem;line-height:1;color:var(--text);cursor:pointer;transition:transform .15s;user-select:none}
+.fc-char:hover{transform:scale(1.06);color:var(--gold-light)}
+.fc-char.speaking{animation:charPulse .5s ease infinite alternate}
+@keyframes charPulse{to{color:var(--red);transform:scale(1.08)}}
+.fc-pinyin{font-size:1.4rem;color:var(--red);min-height:2rem;margin:.5rem 0;font-style:italic}
+.fc-pos{font-family:var(--font-mono);font-size:.65rem;color:var(--muted);margin-bottom:.3rem}
+.fc-meaning{font-size:1.1rem;color:var(--text);min-height:1.5rem;line-height:1.4}
+.fc-note{font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.4rem}
+.speak-hint{font-size:.75rem;color:var(--muted);margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.speak-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.reveal-btn{background:var(--red);color:#fff;border:none;border-radius:8px;padding:.7rem 2rem;font-size:.85rem;font-family:var(--font-mono);cursor:pointer;transition:all .15s;margin-top:1.2rem;letter-spacing:.05em}
+.reveal-btn:hover{background:#a93226;transform:scale(1.02)}
+.reveal-btn.speak{background:var(--faint);color:var(--text)}
+.reveal-btn.speak:hover{background:var(--border)}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.opt-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.9rem .7rem;font-size:.9rem;cursor:pointer;transition:all .18s;text-align:center;font-family:var(--font-serif);color:var(--text);line-height:1.3}
+.opt-btn:hover:not(:disabled){border-color:var(--gold);background:rgba(212,160,23,.06)}
+.opt-btn.correct{background:rgba(46,204,113,.12);border-color:var(--correct);color:var(--correct)}
+.opt-btn.wrong{background:rgba(231,76,60,.12);border-color:var(--wrong);color:var(--wrong)}
+.opt-btn:disabled{cursor:default}
+.feedback-bar{text-align:center;font-size:.9rem;min-height:1.5rem;margin-top:.8rem;font-family:var(--font-mono)}
+.feedback-bar.ok{color:var(--correct)}
+.feedback-bar.bad{color:var(--wrong)}
+.nav-row{display:flex;gap:.6rem;margin-top:1rem}
+.ctrl-btn{flex:1;background:var(--faint);border:1px solid var(--border);border-radius:8px;padding:.7rem;font-size:.75rem;font-family:var(--font-mono);color:var(--muted);cursor:pointer;transition:all .15s;letter-spacing:.05em}
+.ctrl-btn:hover{border-color:var(--text);color:var(--text)}
+.ctrl-btn.primary{background:rgba(192,57,43,.15);border-color:var(--red);color:var(--red)}
+.session-stats{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-top:.8rem}
+.session-stats span{color:var(--gold)}
+
+/* ── BUILDER MODULE ── */
+#page-build{padding:1.5rem 2rem;max-width:760px;margin:0 auto}
+.builder-tabs{display:flex;gap:.4rem;margin-bottom:1.5rem}
+.builder-tab{padding:.5rem 1.2rem;background:var(--card);border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:.7rem;color:var(--muted);cursor:pointer;transition:all .15s;letter-spacing:.06em}
+.builder-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(212,160,23,.08)}
+.builder-panel{display:none}
+.builder-panel.active{display:block}
+
+/* Word builder */
+.wb-sentence{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem;min-height:90px}
+.wb-target{font-size:.75rem;font-family:var(--font-mono);color:var(--muted);margin-bottom:.8rem;letter-spacing:.06em}
+.wb-display{font-family:var(--font-zh);font-size:2rem;min-height:3rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.wb-char-placed{background:rgba(212,160,23,.1);border:1px solid var(--gold);border-radius:6px;padding:.2rem .5rem;cursor:pointer;color:var(--gold-light);transition:all .15s}
+.wb-char-placed:hover{background:rgba(212,160,23,.2)}
+.wb-placeholder{color:var(--faint);font-size:1.4rem}
+.wb-eng{font-size:.85rem;color:var(--muted);font-style:italic;margin-top:.6rem}
+.char-bank{display:flex;flex-wrap:wrap;gap:.5rem;padding:1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:1rem;min-height:60px}
+.bank-char{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;font-family:var(--font-zh);font-size:1.4rem;cursor:pointer;transition:all .15s;color:var(--text)}
+.bank-char:hover{border-color:var(--gold);color:var(--gold-light)}
+.bank-char.used{opacity:.3;cursor:default}
+.wb-actions{display:flex;gap:.5rem}
+.wb-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:.5rem 1rem;font-family:var(--font-mono);font-size:.7rem;color:var(--muted);cursor:pointer;transition:all .15s}
+.wb-btn:hover{border-color:var(--text);color:var(--text)}
+.wb-btn.check{background:rgba(192,57,43,.15);border-color:var(--red);color:var(--red)}
+.wb-btn.check:hover{background:rgba(192,57,43,.25)}
+.wb-result{font-family:var(--font-mono);font-size:.8rem;margin-top:.8rem;min-height:1.5rem}
+.wb-result.ok{color:var(--correct)}
+.wb-result.bad{color:var(--wrong)}
+
+/* Sentence builder */
+.sb-prompt{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.sb-prompt .eng{font-size:1.1rem;color:var(--text);margin-bottom:.5rem}
+.sb-prompt .hint{font-size:.8rem;color:var(--muted);font-style:italic}
+.sb-construction{display:flex;flex-wrap:wrap;gap:.4rem;min-height:50px;padding:.8rem;background:var(--surface);border-radius:8px;border:1px dashed var(--border);margin-bottom:.8rem;align-items:center}
+.sb-word-placed{background:rgba(212,160,23,.08);border:1px solid var(--gold);border-radius:6px;padding:.3rem .7rem;font-family:var(--font-zh);font-size:1.1rem;cursor:pointer;color:var(--gold-light);transition:all .15s}
+.sb-word-placed:hover{background:rgba(212,160,23,.18)}
+.sb-word-bank{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.sb-word{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.3rem .8rem;font-family:var(--font-zh);font-size:1rem;cursor:pointer;transition:all .15s;color:var(--text)}
+.sb-word:hover{border-color:var(--gold);color:var(--gold-light)}
+.sb-word.used{opacity:.3;cursor:default;pointer-events:none}
+.sb-pinyin-toggle{font-size:.7rem;font-family:var(--font-mono);color:var(--muted);cursor:pointer;text-decoration:underline;margin-bottom:.6rem;display:inline-block}
+.sb-word-sub{font-size:.55rem;font-family:var(--font-mono);color:var(--muted);display:block;text-align:center;margin-top:2px}
+
+/* Q&A Drills */
+.drill-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.drill-q{font-family:var(--font-zh);font-size:1.6rem;margin-bottom:.4rem;color:var(--text)}
+.drill-pinyin{font-size:.9rem;color:var(--red);font-style:italic;margin-bottom:.4rem}
+.drill-eng{font-size:.9rem;color:var(--muted)}
+.drill-resp{margin-top:1rem}
+.drill-resp label{font-family:var(--font-mono);font-size:.65rem;color:var(--muted);display:block;margin-bottom:.4rem;letter-spacing:.08em}
+.drill-resp input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.6rem .8rem;font-size:1rem;color:var(--text);font-family:var(--font-serif);outline:none;transition:border .15s}
+.drill-resp input:focus{border-color:var(--gold)}
+.drill-check{margin-top:.6rem}
+
+/* ── IMPORT MODULE ── */
+#page-import{padding:1.5rem 2rem;max-width:600px;margin:0 auto}
+.import-zone{border:2px dashed var(--border);border-radius:16px;padding:3rem 2rem;text-align:center;cursor:pointer;transition:all .25s;margin-bottom:1.5rem}
+.import-zone:hover,.import-zone.drag{border-color:var(--gold);background:rgba(212,160,23,.04)}
+.import-zone .icon{font-size:2.5rem;margin-bottom:1rem;color:var(--muted)}
+.import-zone h3{font-size:1.1rem;color:var(--text);margin-bottom:.5rem}
+.import-zone p{font-size:.85rem;color:var(--muted)}
+#file-input{display:none}
+.imported-files{margin-top:1rem}
+.imported-file{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.imported-file .name{font-family:var(--font-mono);font-size:.75rem;color:var(--text)}
+.imported-file .count{font-family:var(--font-mono);font-size:.7rem;color:var(--gold)}
+.imported-file .del{background:none;border:none;color:var(--wrong);cursor:pointer;font-size:1.1rem;padding:0 .3rem}
+.import-schema{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-top:1.5rem}
+.import-schema h4{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-bottom:.8rem;letter-spacing:.08em}
+.import-schema pre{font-size:.7rem;color:var(--gold);font-family:var(--font-mono);overflow-x:auto;line-height:1.6}
+
+/* ── DONE SCREEN ── */
+.done-screen{text-align:center;padding:2rem;display:none}
+.done-screen.show{display:block}
+.done-screen .big{font-family:var(--font-zh);font-size:5rem;color:var(--gold);display:block;margin-bottom:.5rem}
+.done-screen h2{font-size:1.5rem;color:var(--text);margin-bottom:.5rem}
+.done-screen p{font-size:.9rem;color:var(--muted);margin-bottom:1.5rem}
+.done-score{font-family:var(--font-mono);font-size:2.5rem;color:var(--gold-light);margin:.5rem 0}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* responsive */
+@media(max-width:600px){
+  #nav{padding:.8rem 1rem}
+  .path-grid{grid-template-columns:1fr}
+  #page-vocab,#page-build,#page-import{padding:1rem}
+  .fc-char{font-size:3.5rem}
+  .nav-tabs .nav-tab{padding:.3rem .6rem;font-size:.65rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">普通话 <span>/ LCM Foundation</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">主页 HOME</button>
+    <button class="nav-tab" onclick="showPage('vocab')">词汇 VOCAB</button>
+    <button class="nav-tab" onclick="showPage('build')">构建 BUILD</button>
+    <button class="nav-tab" onclick="showPage('import')">导入 IMPORT</button>
+  </div>
+  <div id="day-badge">Day <span id="day-num">1</span> / 30</div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <h1>学中文</h1>
+    <p>Your 30-day path from vocabulary to conversation</p>
+  </div>
+  <div class="streak-row">
+    <div class="streak-card"><div class="num" id="stat-streak">0</div><div class="lbl">DAY STREAK</div></div>
+    <div class="streak-card"><div class="num" id="stat-words">0</div><div class="lbl">WORDS LEARNED</div></div>
+    <div class="streak-card"><div class="num" id="stat-score">0</div><div class="lbl">TOTAL SCORE</div></div>
+    <div class="streak-card"><div class="num" id="stat-vocab">141</div><div class="lbl">VOCAB SIZE</div></div>
+  </div>
+  <div class="path-grid">
+    <div class="path-card vocab" onclick="showPage('vocab')">
+      <span class="badge" style="background:rgba(192,57,43,.2);color:var(--red);">MODULE 1</span>
+      <h3>VOCABULARY</h3>
+      <div class="title">词汇闪卡</div>
+      <div class="desc">Study, quiz and listen to all 141 words from your LCM Foundation course. Three modes: study, quiz, listen.</div>
+      <div class="prog-bar"><div class="prog-fill" id="home-vocab-prog" style="width:0%"></div></div>
+    </div>
+    <div class="path-card build" onclick="showPage('build')">
+      <span class="badge" style="background:rgba(212,160,23,.15);color:var(--gold);">MODULE 2</span>
+      <h3>BUILDER</h3>
+      <div class="title">构词造句</div>
+      <div class="desc">Construct words and sentences from the building blocks. Progress from single characters to full Q&A dialogues.</div>
+      <div class="prog-bar"><div class="prog-fill" id="home-build-prog" style="width:0%"></div></div>
+    </div>
+    <div class="path-card drill" onclick="showPage('build');setTimeout(()=>switchBuilderTab('drills'),100)">
+      <span class="badge" style="background:rgba(41,128,185,.2);color:#5dade2;">DRILLS</span>
+      <h3>Q&A DRILLS</h3>
+      <div class="title">问答练习</div>
+      <div class="desc">Practice the 10 essential question patterns from your course. Hear and respond to real diplomatic conversations.</div>
+      <div class="prog-bar"><div class="prog-fill" id="home-drill-prog" style="width:0%"></div></div>
+    </div>
+    <div class="path-card import" onclick="showPage('import')">
+      <span class="badge" style="background:rgba(142,68,173,.2);color:#a569bd;">EXPAND</span>
+      <h3>IMPORT</h3>
+      <div class="title">添加词汇</div>
+      <div class="desc">Load additional JSON vocabulary files as you advance through more lessons. Your progress is saved locally.</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:100%;background:#8e44ad"></div></div>
+    </div>
+  </div>
+
+  <div class="plan-section">
+    <h2>30-DAY STUDY PLAN — PROGRESS TRACKER</h2>
+    <div id="day-grid"></div>
+    <div style="margin-top:1rem;font-size:.8rem;color:var(--muted);font-style:italic" id="today-goal"></div>
+  </div>
+</div>
+
+<!-- VOCAB PAGE -->
+<div id="page-vocab" class="page">
+  <div class="module-header">
+    <h2>词汇 — VOCABULARY MODULE</h2>
+    <div style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)" id="vocab-count-label"></div>
+  </div>
+  <div class="lesson-filter" id="lesson-filter"></div>
+  <div class="mode-tabs">
+    <div class="mode-tab active" onclick="setVocabMode('study')">📖 STUDY</div>
+    <div class="mode-tab" onclick="setVocabMode('quiz')">✏️ QUIZ</div>
+    <div class="mode-tab" onclick="setVocabMode('listen')">🔊 LISTEN</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="vocab-prog-fill" style="width:0%"></div></div>
+  <div class="card-meta">
+    <span>Card <span id="v-idx">1</span> / <span id="v-total">0</span></span>
+    <span>Streak <span id="v-streak" style="color:var(--gold)">0</span> &nbsp;|&nbsp; Score <span id="v-score" style="color:var(--gold)">0</span></span>
+  </div>
+
+  <div id="vocab-main">
+    <div class="flashcard" id="flashcard">
+      <div class="fc-badge" id="fc-badge">STUDY MODE</div>
+      <div class="fc-char" id="fc-char" onclick="speakWord()">好</div>
+      <div class="fc-pinyin" id="fc-pinyin"></div>
+      <div class="fc-pos" id="fc-pos"></div>
+      <div class="fc-meaning" id="fc-meaning"></div>
+      <div class="fc-note" id="fc-note"></div>
+      <div class="speak-hint" id="speak-hint"><span class="speak-dot"></span>tap character to hear</div>
+      <button class="reveal-btn" id="reveal-btn" onclick="revealCard()">reveal →</button>
+      <div class="options-grid" id="options-grid" style="display:none"></div>
+      <div class="feedback-bar" id="feedback-bar"></div>
+    </div>
+    <div class="nav-row">
+      <button class="ctrl-btn" onclick="prevCard()">← prev</button>
+      <button class="ctrl-btn primary" onclick="nextCard()">next →</button>
+    </div>
+    <div class="session-stats">
+      <span>correct: <span id="v-correct">0</span></span>
+      <span>wrong: <span id="v-wrong">0</span></span>
+      <span>remaining: <span id="v-remaining">0</span></span>
+    </div>
+  </div>
+  <div class="done-screen" id="vocab-done">
+    <span class="big">✓</span>
+    <div class="done-score" id="vocab-done-score">0/0</div>
+    <h2>Session complete!</h2>
+    <p id="vocab-done-msg">Keep going!</p>
+    <button class="reveal-btn" onclick="restartVocab()" style="margin-top:1rem">study again →</button>
+  </div>
+</div>
+
+<!-- BUILD PAGE -->
+<div id="page-build" class="page">
+  <div class="module-header">
+    <h2>构建 — BUILDER MODULE</h2>
+  </div>
+  <div class="builder-tabs">
+    <div class="builder-tab active" onclick="switchBuilderTab('words')">WORD BUILDER</div>
+    <div class="builder-tab" onclick="switchBuilderTab('sentences')">SENTENCE BUILDER</div>
+    <div class="builder-tab" onclick="switchBuilderTab('drills')">Q&A DRILLS</div>
+  </div>
+
+  <!-- WORD BUILDER -->
+  <div class="builder-panel active" id="panel-words">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;font-style:italic">Arrange the characters to form the correct word. Click a character to place it, click placed characters to remove.</div>
+    <div class="wb-sentence" id="wb-display-area">
+      <div class="wb-target" id="wb-target">TARGET: —</div>
+      <div class="wb-display" id="wb-placed"></div>
+      <div class="wb-eng" id="wb-eng"></div>
+    </div>
+    <div class="char-bank" id="wb-bank"></div>
+    <div class="wb-actions">
+      <button class="wb-btn" onclick="wbClear()">clear</button>
+      <button class="wb-btn" onclick="wbHint()">hint</button>
+      <button class="wb-btn check" onclick="wbCheck()">check ✓</button>
+      <button class="wb-btn" onclick="wbNext()" style="margin-left:auto">next →</button>
+    </div>
+    <div class="wb-result" id="wb-result"></div>
+    <div class="session-stats" style="margin-top:1rem">
+      <span>word: <span id="wb-idx" style="color:var(--gold)">1</span>/<span id="wb-total">0</span></span>
+      <span>score: <span id="wb-score" style="color:var(--gold)">0</span></span>
+    </div>
+  </div>
+
+  <!-- SENTENCE BUILDER -->
+  <div class="builder-panel" id="panel-sentences">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;font-style:italic">Tap words to build the sentence in the correct order. Toggle pinyin for help.</div>
+    <div class="sb-prompt" id="sb-prompt">
+      <div class="sb-prompt .eng" id="sb-eng" style="font-size:1.1rem;color:var(--text);margin-bottom:.4rem"></div>
+      <div class="sb-prompt .hint" id="sb-hint" style="font-size:.8rem;color:var(--muted);font-style:italic"></div>
+    </div>
+    <div class="sb-construction" id="sb-construction"></div>
+    <span class="sb-pinyin-toggle" onclick="toggleSbPinyin()" id="sb-py-toggle">show pinyin</span>
+    <div class="sb-word-bank" id="sb-word-bank"></div>
+    <div class="wb-actions">
+      <button class="wb-btn" onclick="sbClear()">clear</button>
+      <button class="wb-btn check" onclick="sbCheck()">check ✓</button>
+      <button class="wb-btn" onclick="sbNext()" style="margin-left:auto">next →</button>
+    </div>
+    <div class="wb-result" id="sb-result"></div>
+    <div class="session-stats" style="margin-top:1rem">
+      <span>sentence: <span id="sb-idx" style="color:var(--gold)">1</span>/<span id="sb-total">0</span></span>
+      <span>score: <span id="sb-score" style="color:var(--gold)">0</span></span>
+    </div>
+  </div>
+
+  <!-- Q&A DRILLS -->
+  <div class="builder-panel" id="panel-drills">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;font-style:italic">Listen to each question and practice your spoken or written response. Click the character to hear it.</div>
+    <div id="drill-cards"></div>
+  </div>
+</div>
+
+<!-- IMPORT PAGE -->
+<div id="page-import" class="page">
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-size:1.1rem;color:var(--text);margin-bottom:.4rem">添加词汇 — Import Vocabulary</h2>
+    <p style="font-size:.85rem;color:var(--muted)">Load additional JSON files as you progress through more lessons. New vocabulary is merged into the app automatically.</p>
+  </div>
+  <div class="import-zone" id="import-zone" onclick="document.getElementById('file-input').click()" ondragover="ev.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+    <div class="icon">📂</div>
+    <h3>Drop JSON file here</h3>
+    <p>or click to browse — must match the LCM vocabulary schema</p>
+  </div>
+  <input type="file" id="file-input" accept=".json" onchange="handleFileInput(event)">
+
+  <div class="imported-files" id="imported-files"></div>
+
+  <div class="import-schema">
+    <h4>EXPECTED JSON SCHEMA (vocabulary array items)</h4>
+    <pre>{
+  "id": "QA-L5-01",
+  "lesson": "Q&A Lesson 5",
+  "theme": "Your Theme",
+  "char": "汉字",
+  "pinyin": "hànzì",
+  "part_of_speech": "Noun",
+  "meaning": "Chinese character"
+}</pre>
+  </div>
+
+  <div style="margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:8px">
+    <h4 style="font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-bottom:.6rem">DANGER ZONE</h4>
+    <button class="ctrl-btn" onclick="resetProgress()" style="color:var(--wrong);border-color:var(--wrong)">Reset all progress</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// DATA — embedded LCM Foundation vocabulary
+// ════════════════════════════════════════════════
+const BASE_VOCAB = [
+  {id:"QA-L1-01",lesson:"Q&A Lesson 1",theme:"Introductions",char:"请",pinyin:"qǐng",part_of_speech:"Verb",meaning:"Please; invite; treat someone"},
+  {id:"QA-L1-02",lesson:"Q&A Lesson 1",theme:"Introductions",char:"问",pinyin:"wèn",part_of_speech:"Verb",meaning:"To ask"},
+  {id:"QA-L1-03",lesson:"Q&A Lesson 1",theme:"Introductions",char:"您",pinyin:"nín",part_of_speech:"Pronoun",meaning:"You (polite/formal)"},
+  {id:"QA-L1-04",lesson:"Q&A Lesson 1",theme:"Introductions",char:"贵姓",pinyin:"guìxìng",part_of_speech:"Noun",meaning:"Honorable surname (polite)"},
+  {id:"QA-L1-04a",lesson:"Q&A Lesson 1",theme:"Introductions",char:"贵",pinyin:"guì",part_of_speech:"Adjective",meaning:"Honorable; expensive",note:"Component of 贵姓"},
+  {id:"QA-L1-05",lesson:"Q&A Lesson 1",theme:"Introductions",char:"免贵",pinyin:"miǎn guì",part_of_speech:"Phrase",meaning:"No need for formalities"},
+  {id:"QA-L1-06",lesson:"Q&A Lesson 1",theme:"Introductions",char:"姓",pinyin:"xìng",part_of_speech:"Verb",meaning:"To be surnamed"},
+  {id:"QA-L1-07",lesson:"Q&A Lesson 1",theme:"Introductions",char:"叫",pinyin:"jiào",part_of_speech:"Verb",meaning:"To be called"},
+  {id:"QA-L1-08",lesson:"Q&A Lesson 1",theme:"Introductions",char:"什么",pinyin:"shénme",part_of_speech:"Question Word",meaning:"What"},
+  {id:"QA-L1-09",lesson:"Q&A Lesson 1",theme:"Introductions",char:"名字",pinyin:"míngzi",part_of_speech:"Noun",meaning:"Name"},
+  {id:"QA-L1-10",lesson:"Q&A Lesson 1",theme:"Introductions",char:"是",pinyin:"shì",part_of_speech:"Verb",meaning:"Am; is; are"},
+  {id:"QA-L1-11",lesson:"Q&A Lesson 1",theme:"Introductions",char:"不",pinyin:"bú",part_of_speech:"Adverb",meaning:"Not; no"},
+  {id:"QA-L1-12",lesson:"Q&A Lesson 1",theme:"Introductions",char:"不是",pinyin:"bú shì",part_of_speech:"Verb Phrase",meaning:"Am/is/are not"},
+  {id:"QA-L1-13",lesson:"Q&A Lesson 1",theme:"Introductions",char:"人",pinyin:"rén",part_of_speech:"Noun",meaning:"Person; people"},
+  {id:"QA-L1-14",lesson:"Q&A Lesson 1",theme:"Introductions",char:"吗",pinyin:"ma",part_of_speech:"Particle",meaning:"Yes/no question marker"},
+  {id:"QA-L1-15",lesson:"Q&A Lesson 1",theme:"Introductions",char:"女士",pinyin:"nǚshì",part_of_speech:"Noun",meaning:"Lady; Ms."},
+  {id:"QA-L1-16",lesson:"Q&A Lesson 1",theme:"Introductions",char:"也",pinyin:"yě",part_of_speech:"Adverb",meaning:"Too; also"},
+  {id:"QA-L1-17",lesson:"Q&A Lesson 1",theme:"Introductions",char:"外交官",pinyin:"wàijiāoguān",part_of_speech:"Noun",meaning:"Diplomat"},
+  {id:"QA-L1-18",lesson:"Q&A Lesson 1",theme:"Introductions",char:"律师",pinyin:"lǜshī",part_of_speech:"Noun",meaning:"Lawyer"},
+  {id:"QA-L1-19",lesson:"Q&A Lesson 1",theme:"Introductions",char:"谁",pinyin:"shéi",part_of_speech:"Question Pronoun",meaning:"Who"},
+  {id:"QA-L1-20",lesson:"Q&A Lesson 1",theme:"Introductions",char:"这",pinyin:"zhè",part_of_speech:"Pronoun",meaning:"This"},
+  {id:"QA-L1-21",lesson:"Q&A Lesson 1",theme:"Introductions",char:"那",pinyin:"nà",part_of_speech:"Pronoun",meaning:"That"},
+  {id:"QA-L1-22",lesson:"Q&A Lesson 1",theme:"Introductions",char:"位",pinyin:"wèi",part_of_speech:"Measure Word",meaning:"Polite measure word for people"},
+  {id:"QA-L1-23",lesson:"Q&A Lesson 1",theme:"Introductions",char:"先生",pinyin:"xiānsheng",part_of_speech:"Noun",meaning:"Mr.; gentleman"},
+  {id:"QA-L1-24",lesson:"Q&A Lesson 1",theme:"Introductions",char:"同事",pinyin:"tóngshì",part_of_speech:"Noun",meaning:"Colleague"},
+  {id:"QA-L1-25",lesson:"Q&A Lesson 1",theme:"Introductions",char:"哪",pinyin:"nǎ",part_of_speech:"Question Pronoun",meaning:"Which"},
+  {id:"QA-L1-26",lesson:"Q&A Lesson 1",theme:"Introductions",char:"哪国",pinyin:"nǎ guó",part_of_speech:"Question Pronoun",meaning:"Which country"},
+  {id:"QA-L1-27",lesson:"Q&A Lesson 1",theme:"Introductions",char:"哪里",pinyin:"nǎlǐ",part_of_speech:"Question Pronoun",meaning:"Where"},
+  {id:"QA-L1-P1",lesson:"Q&A Lesson 1",theme:"Countries",char:"美国",pinyin:"Měiguó",part_of_speech:"Proper Noun",meaning:"The United States"},
+  {id:"QA-L1-P2",lesson:"Q&A Lesson 1",theme:"Countries",char:"法国",pinyin:"Fǎguó",part_of_speech:"Proper Noun",meaning:"France"},
+  {id:"QA-L1-P3",lesson:"Q&A Lesson 1",theme:"Countries",char:"德国",pinyin:"Déguó",part_of_speech:"Proper Noun",meaning:"Germany"},
+  {id:"QA-L1-P4",lesson:"Q&A Lesson 1",theme:"Countries",char:"纽约",pinyin:"Niǔyuē",part_of_speech:"Proper Noun",meaning:"New York"},
+  {id:"QA-L2-01",lesson:"Q&A Lesson 2",theme:"Family",char:"家",pinyin:"jiā",part_of_speech:"Noun",meaning:"Family; home"},
+  {id:"QA-L2-02",lesson:"Q&A Lesson 2",theme:"Family",char:"有",pinyin:"yǒu",part_of_speech:"Verb",meaning:"To have"},
+  {id:"QA-L2-03",lesson:"Q&A Lesson 2",theme:"Family",char:"太太",pinyin:"tàitai",part_of_speech:"Noun",meaning:"Wife"},
+  {id:"QA-L2-04",lesson:"Q&A Lesson 2",theme:"Family",char:"女儿",pinyin:"nǚ'ér",part_of_speech:"Noun",meaning:"Daughter"},
+  {id:"QA-L2-05",lesson:"Q&A Lesson 2",theme:"Family",char:"和",pinyin:"hé",part_of_speech:"Conjunction",meaning:"And; with"},
+  {id:"QA-L2-06",lesson:"Q&A Lesson 2",theme:"Family",char:"儿子",pinyin:"érzi",part_of_speech:"Noun",meaning:"Son"},
+  {id:"QA-L2-07",lesson:"Q&A Lesson 2",theme:"Family",char:"宠物",pinyin:"chǒngwù",part_of_speech:"Noun",meaning:"Pet"},
+  {id:"QA-L2-08",lesson:"Q&A Lesson 2",theme:"Family",char:"只",pinyin:"zhī",part_of_speech:"Measure Word",meaning:"Measure word for animals"},
+  {id:"QA-L2-09",lesson:"Q&A Lesson 2",theme:"Family",char:"狗",pinyin:"gǒu",part_of_speech:"Noun",meaning:"Dog"},
+  {id:"QA-L2-10",lesson:"Q&A Lesson 2",theme:"Family",char:"没有",pinyin:"méiyǒu",part_of_speech:"Verb",meaning:"Not have; don't have"},
+  {id:"QA-L2-11",lesson:"Q&A Lesson 2",theme:"Family",char:"孩子",pinyin:"háizi",part_of_speech:"Noun",meaning:"Child; children"},
+  {id:"QA-L2-12",lesson:"Q&A Lesson 2",theme:"Family",char:"几",pinyin:"jǐ",part_of_speech:"Numeral",meaning:"How many; a few"},
+  {id:"QA-L2-13",lesson:"Q&A Lesson 2",theme:"Family",char:"个",pinyin:"gè",part_of_speech:"Measure Word",meaning:"General measure word"},
+  {id:"QA-L2-14",lesson:"Q&A Lesson 2",theme:"Family",char:"两",pinyin:"liǎng",part_of_speech:"Numeral",meaning:"Two; a couple of"},
+  {id:"QA-L2-15",lesson:"Q&A Lesson 2",theme:"Family",char:"多大",pinyin:"duōdà",part_of_speech:"Question Pronoun",meaning:"How old; how big"},
+  {id:"QA-L2-16",lesson:"Q&A Lesson 2",theme:"Family",char:"岁",pinyin:"suì",part_of_speech:"Noun",meaning:"Years old"},
+  {id:"QA-L2-17",lesson:"Q&A Lesson 2",theme:"Family",char:"家人",pinyin:"jiārén",part_of_speech:"Noun",meaning:"Family members"},
+  {id:"QA-L2-18",lesson:"Q&A Lesson 2",theme:"Family",char:"住",pinyin:"zhù",part_of_speech:"Verb",meaning:"To live"},
+  {id:"QA-L2-19",lesson:"Q&A Lesson 2",theme:"Family",char:"在",pinyin:"zài",part_of_speech:"Preposition",meaning:"In; on; at"},
+  {id:"QA-L2-20",lesson:"Q&A Lesson 2",theme:"Family",char:"哪儿",pinyin:"nǎr",part_of_speech:"Question Pronoun",meaning:"Where"},
+  {id:"QA-L2-21",lesson:"Q&A Lesson 2",theme:"Family",char:"他们",pinyin:"tāmen",part_of_speech:"Pronoun",meaning:"They; them"},
+  {id:"QA-L2-22",lesson:"Q&A Lesson 2",theme:"Family",char:"们",pinyin:"men",part_of_speech:"Suffix",meaning:"Plural marker for pronouns"},
+  {id:"QA-L2-P1",lesson:"Q&A Lesson 2",theme:"Countries",char:"华盛顿",pinyin:"Huáshèngdùn",part_of_speech:"Proper Noun",meaning:"Washington D.C."},
+  {id:"QA-L3-01",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"平时",pinyin:"píngshí",part_of_speech:"Adverb",meaning:"Normally; usually"},
+  {id:"QA-L3-02",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"喜欢",pinyin:"xǐhuan",part_of_speech:"Verb",meaning:"To like; to enjoy"},
+  {id:"QA-L3-03",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"做",pinyin:"zuò",part_of_speech:"Verb",meaning:"To do"},
+  {id:"QA-L3-04",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"周末",pinyin:"zhōumò",part_of_speech:"Noun",meaning:"Weekend"},
+  {id:"QA-L3-05",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"常常",pinyin:"chángcháng",part_of_speech:"Adverb",meaning:"Often; frequently"},
+  {id:"QA-L3-06",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"爬山",pinyin:"pá shān",part_of_speech:"Verb Phrase",meaning:"To hike / climb a mountain"},
+  {id:"QA-L3-07",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"爬",pinyin:"pá",part_of_speech:"Verb",meaning:"To climb"},
+  {id:"QA-L3-08",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"山",pinyin:"shān",part_of_speech:"Noun",meaning:"Mountain"},
+  {id:"QA-L3-09",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"看电影",pinyin:"kàn diànyǐng",part_of_speech:"Verb Phrase",meaning:"To watch a movie"},
+  {id:"QA-L3-10",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"看",pinyin:"kàn",part_of_speech:"Verb",meaning:"To watch; to look"},
+  {id:"QA-L3-11",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"电影",pinyin:"diànyǐng",part_of_speech:"Noun",meaning:"Movie; film"},
+  {id:"QA-L3-12",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"去",pinyin:"qù",part_of_speech:"Verb",meaning:"To go"},
+  {id:"QA-L3-13",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"打篮球",pinyin:"dǎ lánqiú",part_of_speech:"Verb Phrase",meaning:"To play basketball"},
+  {id:"QA-L3-14",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"打",pinyin:"dǎ",part_of_speech:"Verb",meaning:"To hit; to play (sports)"},
+  {id:"QA-L3-15",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"篮球",pinyin:"lánqiú",part_of_speech:"Noun",meaning:"Basketball"},
+  {id:"QA-L3-16",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"跑步",pinyin:"pǎo bù",part_of_speech:"Verb",meaning:"To run"},
+  {id:"QA-L3-17",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"跑",pinyin:"pǎo",part_of_speech:"Verb",meaning:"To run"},
+  {id:"QA-L3-18",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"步",pinyin:"bù",part_of_speech:"Noun",meaning:"Step; pace"},
+  {id:"QA-L3-19",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"运动场",pinyin:"yùndòngchǎng",part_of_speech:"Noun",meaning:"Sports field"},
+  {id:"QA-L3-20",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"运动",pinyin:"yùndòng",part_of_speech:"Noun",meaning:"Sports; exercise"},
+  {id:"QA-L3-21",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"场",pinyin:"chǎng",part_of_speech:"Noun",meaning:"Field; court"},
+  {id:"QA-L3-22",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"健身房",pinyin:"jiànshēnfáng",part_of_speech:"Noun",meaning:"Gym"},
+  {id:"QA-L3-23",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"健身",pinyin:"jiànshēn",part_of_speech:"Noun",meaning:"Fitness; exercise"},
+  {id:"QA-L3-24",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"喝",pinyin:"hē",part_of_speech:"Verb",meaning:"To drink"},
+  {id:"QA-L3-25",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"茶",pinyin:"chá",part_of_speech:"Noun",meaning:"Tea"},
+  {id:"QA-L3-26",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"咖啡",pinyin:"kāfēi",part_of_speech:"Noun",meaning:"Coffee"},
+  {id:"QA-L3-27",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"火锅",pinyin:"huǒguō",part_of_speech:"Noun",meaning:"Hotpot"},
+  {id:"QA-L3-28",lesson:"Q&A Lesson 3",theme:"Hobbies",char:"饺子",pinyin:"jiǎozi",part_of_speech:"Noun",meaning:"Dumplings"},
+  {id:"QA-L4-01",lesson:"Q&A Lesson 4",theme:"Work",char:"工作",pinyin:"gōngzuò",part_of_speech:"Noun",meaning:"Job; work"},
+  {id:"QA-L4-02",lesson:"Q&A Lesson 4",theme:"Work",char:"做过",pinyin:"zuòguo",part_of_speech:"Verb",meaning:"Have done (work)"},
+  {id:"QA-L4-03",lesson:"Q&A Lesson 4",theme:"Work",char:"过",pinyin:"guo",part_of_speech:"Particle",meaning:"Particle: past experience"},
+  {id:"QA-L4-04",lesson:"Q&A Lesson 4",theme:"Work",char:"国家",pinyin:"guójiā",part_of_speech:"Noun",meaning:"Country"},
+  {id:"QA-L4-05",lesson:"Q&A Lesson 4",theme:"Work",char:"去过",pinyin:"qùguo",part_of_speech:"Verb",meaning:"Have been to"},
+  {id:"QA-L4-06",lesson:"Q&A Lesson 4",theme:"Work",char:"没",pinyin:"méi",part_of_speech:"Adverb",meaning:"Not (used with 过)"},
+  {id:"QA-L4-07",lesson:"Q&A Lesson 4",theme:"Work",char:"学过",pinyin:"xuéguo",part_of_speech:"Verb",meaning:"Have studied"},
+  {id:"QA-L4-08",lesson:"Q&A Lesson 4",theme:"Work",char:"中文",pinyin:"Zhōngwén",part_of_speech:"Noun",meaning:"Chinese language"},
+  {id:"MINI-L1-01",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"开会",pinyin:"kāi huì",part_of_speech:"Verb",meaning:"To have a meeting"},
+  {id:"MINI-L1-02",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"点",pinyin:"diǎn",part_of_speech:"Measure Word",meaning:"O'clock"},
+  {id:"MINI-L1-04",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"几点",pinyin:"jǐ diǎn",part_of_speech:"Question Phrase",meaning:"What time"},
+  {id:"MINI-L1-05",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"楼",pinyin:"lóu",part_of_speech:"Noun",meaning:"Floor (of a building)"},
+  {id:"MINI-L1-07",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"会议室",pinyin:"huì yì shì",part_of_speech:"Noun",meaning:"Meeting/conference room"},
+  {id:"MINI-L1-09",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"跟",pinyin:"gēn",part_of_speech:"Preposition",meaning:"With"},
+  {id:"MINI-L1-10",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"总领事",pinyin:"zǒnglǐngshì",part_of_speech:"Noun",meaning:"Consul General"},
+  {id:"MINI-L1-11",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"时候",pinyin:"shíhou",part_of_speech:"Noun",meaning:"Time; moment"},
+  {id:"MINI-L1-12",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"下班",pinyin:"xià bān",part_of_speech:"Verb",meaning:"To get off work"},
+  {id:"MINI-L1-13",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"半",pinyin:"bàn",part_of_speech:"Numeral",meaning:"Half; half an hour"},
+  {id:"MINI-L1-16",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"起床",pinyin:"qǐchuáng",part_of_speech:"Verb",meaning:"To get up from bed"},
+  {id:"MINI-L1-18",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"游泳馆",pinyin:"yóuyǒngguǎn",part_of_speech:"Noun",meaning:"Swimming hall"},
+  {id:"MINI-L1-19",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"咖啡馆",pinyin:"kāfēiguǎn",part_of_speech:"Noun",meaning:"Café"},
+  {id:"MINI-L1-20",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"领事馆",pinyin:"lǐngshìguǎn",part_of_speech:"Noun",meaning:"Consulate"},
+  {id:"MINI-L1-21",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"邻居",pinyin:"línjū",part_of_speech:"Noun",meaning:"Neighbor"},
+  {id:"MINI-L1-22",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"早茶",pinyin:"zǎochá",part_of_speech:"Noun",meaning:"Dim sum brunch"},
+  {id:"MINI-L1-23",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"上班",pinyin:"shàngbān",part_of_speech:"Verb",meaning:"To go to work"},
+  {id:"MINI-L1-24",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"见面",pinyin:"jiàn miàn",part_of_speech:"Verb",meaning:"To meet (face to face)"},
+  {id:"MINI-L1-25",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"午饭",pinyin:"wǔfàn",part_of_speech:"Noun",meaning:"Lunch"},
+  {id:"MINI-L1-26",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"餐厅",pinyin:"cāntīng",part_of_speech:"Noun",meaning:"Restaurant; dining hall"},
+  {id:"MINI-L1-27",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"办公室",pinyin:"bàngōngshì",part_of_speech:"Noun",meaning:"Office"},
+  {id:"MINI-L1-28",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"晚餐",pinyin:"wǎncān",part_of_speech:"Noun",meaning:"Dinner"},
+  {id:"MINI-L1-30",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"电视",pinyin:"diànshì",part_of_speech:"Noun",meaning:"Television"},
+  {id:"MINI-L1-31",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"电话",pinyin:"diànhuà",part_of_speech:"Noun",meaning:"Telephone; phone call"},
+  {id:"MINI-L1-32",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"打电话",pinyin:"dǎ diànhuà",part_of_speech:"Verb-Object",meaning:"To make a phone call"},
+  {id:"MINI-L1-33",lesson:"Mini Lesson 1",theme:"Daily Routine",char:"睡觉",pinyin:"shuìjiào",part_of_speech:"Verb-Object",meaning:"To sleep"},
+  {id:"MINI-L2-01",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"欢迎会",pinyin:"huānyíng huì",part_of_speech:"Noun",meaning:"Welcome reception"},
+  {id:"MINI-L2-01a",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"欢迎",pinyin:"huānyíng",part_of_speech:"Verb",meaning:"To welcome"},
+  {id:"MINI-L2-02",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"大使馆",pinyin:"dàshǐguǎn",part_of_speech:"Noun",meaning:"Embassy"},
+  {id:"MINI-L2-02a",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"大使",pinyin:"dàshǐ",part_of_speech:"Noun",meaning:"Ambassador"},
+  {id:"MINI-L2-03",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"星期",pinyin:"xīngqī",part_of_speech:"Noun",meaning:"Week"},
+  {id:"MINI-L2-04",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"下个(星期)",pinyin:"xià ge (xīngqī)",part_of_speech:"Noun Phrase",meaning:"Next (week)"},
+  {id:"MINI-L2-05",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"上个",pinyin:"shàng ge",part_of_speech:"Noun Phrase",meaning:"Last (e.g., last week)"},
+  {id:"MINI-L2-06",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"哪天",pinyin:"nǎ tiān",part_of_speech:"Question Phrase",meaning:"Which day"},
+  {id:"MINI-L2-07",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"星期五",pinyin:"xīngqīwǔ",part_of_speech:"Noun",meaning:"Friday"},
+  {id:"MINI-L2-08",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"月",pinyin:"yuè",part_of_speech:"Noun",meaning:"Month"},
+  {id:"MINI-L2-09",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"号",pinyin:"hào",part_of_speech:"Noun",meaning:"Day of the month; number"},
+  {id:"MINI-L2-10",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"官员",pinyin:"guānyuán",part_of_speech:"Noun",meaning:"Official; government official"},
+  {id:"MINI-L2-11",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"经济官",pinyin:"jīngjì guān",part_of_speech:"Noun",meaning:"Economic officer"},
+  {id:"MINI-L2-12",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"政治官",pinyin:"zhèngzhì guān",part_of_speech:"Noun",meaning:"Political officer"},
+  {id:"MINI-L2-13",lesson:"Mini Lesson 2",theme:"Diplomacy",char:"公共外交官",pinyin:"gōnggòng wàijiāo guān",part_of_speech:"Noun",meaning:"Public diplomacy officer"}
+];
+
+const DRILLS = [
+  {id:"QD-A",chinese:"你姓什么？",pinyin:"Nǐ xìng shénme?",english:"What is your surname?"},
+  {id:"QD-B",chinese:"你叫什么名字？",pinyin:"Nǐ jiào shénme míngzi?",english:"What is your name?"},
+  {id:"QD-C",chinese:"你是美国人吗？",pinyin:"Nǐ shì Měiguó rén ma?",english:"Are you American?"},
+  {id:"QD-D",chinese:"你是哪国人？",pinyin:"Nǐ shì nǎ guó rén?",english:"What is your nationality?"},
+  {id:"QD-E",chinese:"你是外交官吗？",pinyin:"Nǐ shì wàijiāoguān ma?",english:"Are you a diplomat?"},
+  {id:"QD-F",chinese:"你是哪里人？",pinyin:"Nǐ shì nǎlǐ rén?",english:"Where are you from?"},
+  {id:"QD-G",chinese:"这位先生是美国人吗？",pinyin:"Zhè wèi xiānshēng shì Měiguó rén ma?",english:"Is this gentleman American?"},
+  {id:"QD-H",chinese:"那位女士是谁？",pinyin:"Nà wèi nǚshì shì shéi?",english:"Who is that lady?"},
+  {id:"QD-I",chinese:"你哥哥叫什么名字？",pinyin:"Nǐ gēge jiào shénme míngzi?",english:"What is your older brother's name?"},
+  {id:"QD-J",chinese:"你爸爸是外交官吗？",pinyin:"Nǐ bàba shì wàijiāoguān ma?",english:"Is your dad a diplomat?"}
+];
+
+// Word builder exercises (multi-char words to arrange)
+const WORD_EXERCISES = [
+  {target:"外交官",chars:["外","交","官"],meaning:"Diplomat",pinyin:"wàijiāoguān"},
+  {target:"大使馆",chars:["大","使","馆"],meaning:"Embassy",pinyin:"dàshǐguǎn"},
+  {target:"会议室",chars:["会","议","室"],meaning:"Conference room",pinyin:"huì yì shì"},
+  {target:"健身房",chars:["健","身","房"],meaning:"Gym",pinyin:"jiànshēnfáng"},
+  {target:"办公室",chars:["办","公","室"],meaning:"Office",pinyin:"bàngōngshì"},
+  {target:"领事馆",chars:["领","事","馆"],meaning:"Consulate",pinyin:"lǐngshìguǎn"},
+  {target:"运动场",chars:["运","动","场"],meaning:"Sports field",pinyin:"yùndòngchǎng"},
+  {target:"游泳馆",chars:["游","泳","馆"],meaning:"Swimming hall",pinyin:"yóuyǒngguǎn"},
+  {target:"公共外交官",chars:["公","共","外","交","官"],meaning:"Public Diplomacy Officer",pinyin:"gōnggòng wàijiāo guān"},
+  {target:"没有",chars:["没","有"],meaning:"Don't have",pinyin:"méiyǒu"},
+  {target:"打电话",chars:["打","电","话"],meaning:"Make a phone call",pinyin:"dǎ diànhuà"},
+  {target:"看电影",chars:["看","电","影"],meaning:"Watch a movie",pinyin:"kàn diànyǐng"},
+  {target:"打篮球",chars:["打","篮","球"],meaning:"Play basketball",pinyin:"dǎ lánqiú"},
+  {target:"家人",chars:["家","人"],meaning:"Family members",pinyin:"jiārén"},
+  {target:"名字",chars:["名","字"],meaning:"Name",pinyin:"míngzi"},
+  {target:"星期五",chars:["星","期","五"],meaning:"Friday",pinyin:"xīngqīwǔ"},
+  {target:"周末",chars:["周","末"],meaning:"Weekend",pinyin:"zhōumò"},
+  {target:"早茶",chars:["早","茶"],meaning:"Dim sum brunch",pinyin:"zǎochá"},
+  {target:"工作",chars:["工","作"],meaning:"Work; job",pinyin:"gōngzuò"},
+  {target:"中文",chars:["中","文"],meaning:"Chinese language",pinyin:"Zhōngwén"},
+];
+
+// Sentence builder exercises
+const SENTENCE_EXERCISES = [
+  {english:"I am a diplomat.",chinese:"我是外交官。",words:["我","是","外交官","。"],extra:["你","不","律师"],hint:"Subject + 是 + profession"},
+  {english:"She is a lawyer.",chinese:"她是律师。",words:["她","是","律师","。"],extra:["他","也","外交官"],hint:"Subject + 是 + noun"},
+  {english:"Are you American?",chinese:"你是美国人吗？",words:["你","是","美国人","吗","？"],extra:["我","他","不"],hint:"Statement + 吗 = yes/no question"},
+  {english:"I am not a diplomat.",chinese:"我不是外交官。",words:["我","不是","外交官","。"],extra:["是","你","律师"],hint:"Subject + 不是 + noun"},
+  {english:"What is your name?",chinese:"你叫什么名字？",words:["你","叫","什么","名字","？"],extra:["是","我","她"],hint:"你 + 叫 + question word + noun"},
+  {english:"She also likes coffee.",chinese:"她也喜欢咖啡。",words:["她","也","喜欢","咖啡","。"],extra:["他","不","茶"],hint:"Subject + 也 + verb + object"},
+  {english:"I like to run.",chinese:"我喜欢跑步。",words:["我","喜欢","跑步","。"],extra:["你","也","去"],hint:"Subject + 喜欢 + activity"},
+  {english:"He is going to the office.",chinese:"他去办公室。",words:["他","去","办公室","。"],extra:["我","是","在"],hint:"Subject + 去 + place"},
+  {english:"We have a meeting today.",chinese:"我们今天开会。",words:["我们","今天","开会","。"],extra:["他","是","去"],hint:"Subject + time + verb"},
+  {english:"What time is it?",chinese:"几点了？",words:["几点","了","？"],extra:["什么","是","吗"],hint:"Question phrase + 了"},
+  {english:"My family lives in Washington.",chinese:"我的家人住在华盛顿。",words:["我的","家人","住在","华盛顿","。"],extra:["他们","和","是"],hint:"Subject + verb + location"},
+  {english:"I have a son and a daughter.",chinese:"我有儿子和女儿。",words:["我","有","儿子","和","女儿","。"],extra:["没有","两","个"],hint:"Subject + 有 + noun + 和 + noun"},
+  {english:"Do you have children?",chinese:"你有孩子吗？",words:["你","有","孩子","吗","？"],extra:["他","没有","是"],hint:"Statement + 吗?"},
+  {english:"I normally like to drink tea.",chinese:"我平时喜欢喝茶。",words:["我","平时","喜欢","喝茶","。"],extra:["也","常常","去"],hint:"Subject + time adverb + like + activity"},
+  {english:"Where are you from?",chinese:"你是哪里人？",words:["你","是","哪里","人","？"],extra:["我","他","哪国"],hint:"你是 + where + 人"},
+  {english:"This gentleman is my colleague.",chinese:"这位先生是我的同事。",words:["这位","先生","是","我的","同事","。"],extra:["那","女士","也"],hint:"This + person + 是 + relationship"},
+  {english:"I have been to France.",chinese:"我去过法国。",words:["我","去过","法国","。"],extra:["没","他","是"],hint:"Subject + verb+过 + country"},
+  {english:"I have not studied Chinese.",chinese:"我没学过中文。",words:["我","没","学过","中文","。"],extra:["是","不","去过"],hint:"Subject + 没 + verb+过 + object"},
+  {english:"Shall we meet on Friday?",chinese:"我们星期五见面吗？",words:["我们","星期五","见面","吗","？"],extra:["你","是","去"],hint:"Subject + time + verb + 吗?"},
+  {english:"I invite you to dinner.",chinese:"我请您吃晚餐。",words:["我","请","您","吃","晚餐","。"],extra:["他","也","喜欢"],hint:"I + invite + polite you + eat + meal"},
+];
+
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('lcm_state') || 'null') || defaultState(); }
+  catch { return defaultState(); }
+}
+function defaultState() {
+  return {
+    startDate: new Date().toISOString().split('T')[0],
+    dailyLog: {},
+    totalScore: 0,
+    wordsLearned: [],
+    importedFiles: [],
+    importedVocab: [],
+    vocabMode: 'study',
+    activeLesson: 'All'
+  };
+}
+function saveState() { localStorage.setItem('lcm_state', JSON.stringify(STATE)); }
+
+let STATE = loadState();
+let ALL_VOCAB = [...BASE_VOCAB];
+if (STATE.importedVocab) ALL_VOCAB = [...BASE_VOCAB, ...STATE.importedVocab];
+
+// ════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {home:0,vocab:1,build:2,import:3};
+  if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+  if (id === 'home') renderHome();
+  if (id === 'vocab') initVocab();
+  if (id === 'build') initBuild();
+  if (id === 'import') renderImport();
+}
+
+// ════════════════════════════════════════════════
+// DAY / STREAK LOGIC
+// ════════════════════════════════════════════════
+function getTodayKey() { return new Date().toISOString().split('T')[0]; }
+function getDayNumber() {
+  const start = new Date(STATE.startDate);
+  const today = new Date(getTodayKey());
+  return Math.min(30, Math.floor((today - start) / 86400000) + 1);
+}
+function getStreak() {
+  let streak = 0, d = new Date(getTodayKey());
+  while (true) {
+    const key = d.toISOString().split('T')[0];
+    if (STATE.dailyLog[key]) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+function markToday() {
+  const key = getTodayKey();
+  if (!STATE.dailyLog[key]) STATE.dailyLog[key] = {score:0, words:0, sessions:0};
+  STATE.dailyLog[key].sessions++;
+  saveState();
+}
+function addDailyScore(pts, words) {
+  const key = getTodayKey();
+  if (!STATE.dailyLog[key]) STATE.dailyLog[key] = {score:0, words:0, sessions:0};
+  STATE.dailyLog[key].score += pts;
+  STATE.dailyLog[key].words += words;
+  STATE.totalScore += pts;
+  saveState();
+}
+
+const PLAN_GOALS = [
+  "Day 1: Learn Q&A Lesson 1 vocabulary — introductions & identity","Day 2: Quiz Q&A L1 + start Builder word exercises",
+  "Day 3: Learn Q&A Lesson 2 — family vocabulary","Day 4: Quiz Q&A L2 + sentence builder: introductions",
+  "Day 5: Learn Q&A Lesson 3 — hobbies & activities","Day 6: Quiz Q&A L3 + sentence builder: likes & hobbies",
+  "Day 7: REVIEW WEEK 1 — all Q&A Lessons 1–3, Q&A Drills A–F","Day 8: Learn Q&A Lesson 4 — work & past experience",
+  "Day 9: Quiz Q&A L4 + sentence builder: experience sentences","Day 10: MILESTONE — construct 5 sentences from memory without help",
+  "Day 11: Learn Mini Lesson 1 — time & daily routine","Day 12: Quiz Mini L1 + word builder: compound words",
+  "Day 13: Learn Mini Lesson 2 — scheduling & diplomacy","Day 14: REVIEW WEEK 2 — all mini lessons, Q&A Drills G–J",
+  "Day 15: Sentence builder: daily routine sentences (时候, 几点, 上班)","Day 16: Drill all 10 Q&A question patterns from memory",
+  "Day 17: Word builder speed round — beat your previous score","Day 18: Sentence builder: family + location sentences",
+  "Day 19: Listen mode — work through all 141 words","Day 20: MILESTONE — complete full sentence builder without hints",
+  "Day 21: REVIEW WEEK 3 — all 6 lessons, full sentence builder","Day 22: Read & speak each Q&A drill aloud, record yourself",
+  "Day 23: Focus on diplomacy vocab — MINI L2 deep drill","Day 24: Build 3 self-introduction sentences from scratch",
+  "Day 25: Sentence builder: ask and answer all 10 Q&A drills","Day 26: Import any new vocabulary from Lesson 5 or later",
+  "Day 27: Mix quiz mode: all lessons shuffled, no hints","Day 28: MILESTONE — have a 3-exchange conversation in Chinese",
+  "Day 29: Listen mode final review — all vocabulary","Day 30: 🎉 FINAL DAY — Complete all modules, measure your progress!"
+];
+
+// ════════════════════════════════════════════════
+// HOME PAGE
+// ════════════════════════════════════════════════
+function renderHome() {
+  const dayNum = getDayNumber();
+  document.getElementById('day-num').textContent = dayNum;
+  document.getElementById('stat-streak').textContent = getStreak();
+  document.getElementById('stat-words').textContent = STATE.wordsLearned ? STATE.wordsLearned.length : 0;
+  document.getElementById('stat-score').textContent = STATE.totalScore;
+  document.getElementById('stat-vocab').textContent = ALL_VOCAB.length;
+  renderDayGrid(dayNum);
+  document.getElementById('today-goal').textContent = PLAN_GOALS[Math.min(dayNum-1, 29)];
+}
+
+function renderDayGrid(dayNum) {
+  const grid = document.getElementById('day-grid');
+  grid.innerHTML = '';
+  for (let week = 0; week < 5; week++) {
+    const row = document.createElement('div');
+    row.className = 'week-row';
+    const lbl = document.createElement('div');
+    lbl.className = 'week-label';
+    const phase = week < 2 ? 'VOCAB' : week < 4 ? 'BUILD' : 'CONVO';
+    lbl.textContent = `WK ${week+1}`;
+    row.appendChild(lbl);
+    for (let d = 0; d < 6; d++) {
+      const dn = week * 6 + d + 1;
+      if (dn > 30) break;
+      const dot = document.createElement('div');
+      dot.className = 'day-dot';
+      const dateKey = getDateKey(STATE.startDate, dn - 1);
+      const done = STATE.dailyLog[dateKey];
+      if (done) dot.classList.add('done');
+      else if (dn === dayNum) dot.classList.add('today');
+      else if (dn > dayNum) dot.classList.add('future');
+      dot.textContent = dn;
+      const tip = document.createElement('div');
+      tip.className = 'tooltip';
+      tip.textContent = done ? `Day ${dn} ✓ score:${done.score}` : PLAN_GOALS[dn-1].substring(0,40)+'...';
+      dot.appendChild(tip);
+      row.appendChild(dot);
+    }
+    grid.appendChild(row);
+  }
+}
+function getDateKey(startISO, offset) {
+  const d = new Date(startISO);
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().split('T')[0];
+}
+
+// ════════════════════════════════════════════════
+// VOCAB MODULE
+// ════════════════════════════════════════════════
+let vocabState = {
+  mode:'study', lesson:'All', cards:[], idx:0,
+  revealed:false, answered:false,
+  correct:0, wrong:0, streak:0, score:0
+};
+
+function initVocab() {
+  buildLessonFilter();
+  setVocabLesson(vocabState.lesson);
+  renderVocabCard();
+}
+
+function buildLessonFilter() {
+  const lessons = ['All', ...new Set(ALL_VOCAB.map(v => v.lesson))];
+  const el = document.getElementById('lesson-filter');
+  el.innerHTML = '';
+  lessons.forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (l === vocabState.lesson ? ' active' : '');
+    btn.textContent = l;
+    btn.onclick = () => setVocabLesson(l);
+    el.appendChild(btn);
+  });
+}
+
+function setVocabLesson(lesson) {
+  vocabState.lesson = lesson;
+  vocabState.cards = shuffle(lesson === 'All' ? ALL_VOCAB : ALL_VOCAB.filter(v => v.lesson === lesson));
+  vocabState.idx = 0; vocabState.correct = 0; vocabState.wrong = 0;
+  vocabState.streak = 0; vocabState.score = 0;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.textContent === lesson));
+  document.getElementById('vocab-done').classList.remove('show');
+  document.getElementById('vocab-main').style.display = '';
+  document.getElementById('v-total').textContent = vocabState.cards.length;
+  document.getElementById('vocab-count-label').textContent = vocabState.cards.length + ' words';
+  renderVocabCard();
+}
+
+function setVocabMode(mode) {
+  vocabState.mode = mode;
+  document.querySelectorAll('.mode-tab').forEach((t,i) => t.classList.toggle('active', ['study','quiz','listen'][i] === mode));
+  vocabState.revealed = false; vocabState.answered = false;
+  renderVocabCard();
+}
+
+function renderVocabCard() {
+  if (!vocabState.cards.length) return;
+  const card = vocabState.cards[vocabState.idx];
+  const pct = (vocabState.idx / vocabState.cards.length) * 100;
+  document.getElementById('vocab-prog-fill').style.width = pct + '%';
+  document.getElementById('v-idx').textContent = vocabState.idx + 1;
+  document.getElementById('v-streak').textContent = vocabState.streak;
+  document.getElementById('v-score').textContent = vocabState.score;
+  document.getElementById('v-correct').textContent = vocabState.correct;
+  document.getElementById('v-wrong').textContent = vocabState.wrong;
+  document.getElementById('v-remaining').textContent = vocabState.cards.length - vocabState.idx;
+  document.getElementById('feedback-bar').textContent = '';
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+  document.getElementById('options-grid').style.display = 'none';
+  document.getElementById('fc-note').textContent = card.note || '';
+  document.getElementById('fc-char').classList.remove('speaking');
+
+  const mode = vocabState.mode;
+  document.getElementById('fc-badge').textContent = mode === 'study' ? 'STUDY MODE' : mode === 'quiz' ? 'QUIZ MODE' : 'LISTEN MODE';
+
+  if (mode === 'study') {
+    document.getElementById('fc-char').textContent = card.char;
+    document.getElementById('fc-pinyin').textContent = '';
+    document.getElementById('fc-pos').textContent = '';
+    document.getElementById('fc-meaning').textContent = '';
+    document.getElementById('reveal-btn').textContent = 'reveal →';
+    document.getElementById('reveal-btn').onclick = revealCard;
+    document.getElementById('reveal-btn').style.display = '';
+    document.getElementById('speak-hint').style.display = 'flex';
+    vocabState.revealed = false;
+  } else if (mode === 'quiz') {
+    document.getElementById('fc-char').textContent = card.char;
+    document.getElementById('fc-pinyin').textContent = card.pinyin;
+    document.getElementById('fc-pos').textContent = card.part_of_speech;
+    document.getElementById('fc-meaning').textContent = '';
+    document.getElementById('reveal-btn').style.display = 'none';
+    document.getElementById('speak-hint').style.display = 'none';
+    buildQuizOptions(card);
+    vocabState.answered = false;
+  } else { // listen
+    document.getElementById('fc-char').textContent = '?';
+    document.getElementById('fc-pinyin').textContent = '';
+    document.getElementById('fc-pos').textContent = '';
+    document.getElementById('fc-meaning').textContent = 'tap ▶ to hear, then identify the character';
+    document.getElementById('reveal-btn').textContent = '▶ play';
+    document.getElementById('reveal-btn').onclick = () => speak(card.char);
+    document.getElementById('reveal-btn').style.display = '';
+    document.getElementById('speak-hint').style.display = 'none';
+    buildListenOptions(card);
+    vocabState.answered = false;
+  }
+}
+
+function revealCard() {
+  if (vocabState.revealed) { speak(vocabState.cards[vocabState.idx].char); return; }
+  vocabState.revealed = true;
+  const card = vocabState.cards[vocabState.idx];
+  document.getElementById('fc-pinyin').textContent = card.pinyin;
+  document.getElementById('fc-pos').textContent = card.part_of_speech;
+  document.getElementById('fc-meaning').textContent = card.meaning;
+  document.getElementById('reveal-btn').textContent = '▶ hear again';
+  document.getElementById('reveal-btn').onclick = () => speak(card.char);
+  if (!STATE.wordsLearned.includes(card.id)) { STATE.wordsLearned.push(card.id); saveState(); }
+  speak(card.char);
+  addDailyScore(1, 1);
+}
+
+function buildQuizOptions(correct) {
+  const others = shuffle(ALL_VOCAB.filter(v => v.char !== correct.char)).slice(0,3);
+  const opts = shuffle([correct, ...others]);
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  grid.style.display = 'grid';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt.meaning;
+    btn.onclick = () => checkQuiz(btn, opt, correct, opts, grid);
+    grid.appendChild(btn);
+  });
+  document.getElementById('reveal-btn').style.display = 'none';
+}
+
+function checkQuiz(btn, chosen, correct, opts, grid) {
+  if (vocabState.answered) return;
+  vocabState.answered = true;
+  const btns = grid.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback-bar');
+  if (chosen.char === correct.char) {
+    btn.classList.add('correct'); fb.textContent = '正确！Correct!'; fb.className = 'feedback-bar ok';
+    vocabState.correct++; vocabState.streak++; vocabState.score += 10;
+    addDailyScore(10, 0);
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `It means "${correct.meaning}"`; fb.className = 'feedback-bar bad';
+    btns.forEach((b,i) => { if (opts[i].char === correct.char) b.classList.add('correct'); });
+    vocabState.wrong++; vocabState.streak = 0;
+  }
+  speak(correct.char);
+}
+
+function buildListenOptions(correct) {
+  const others = shuffle(ALL_VOCAB.filter(v => v.char !== correct.char)).slice(0,3);
+  const opts = shuffle([correct, ...others]);
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  grid.style.display = 'grid';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span style="font-family:var(--font-zh);font-size:1.4rem">${opt.char}</span><br><small style="font-size:.65rem;color:var(--muted)">${opt.pinyin}</small>`;
+    btn.onclick = () => {
+      if (vocabState.answered) return;
+      vocabState.answered = true;
+      grid.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+      const fb = document.getElementById('feedback-bar');
+      if (opt.char === correct.char) {
+        btn.classList.add('correct'); fb.textContent = '正确！ — ' + correct.meaning; fb.className = 'feedback-bar ok';
+        vocabState.correct++; vocabState.streak++; vocabState.score += 10;
+        addDailyScore(10, 0);
+        document.getElementById('fc-char').textContent = correct.char;
+      } else {
+        btn.classList.add('wrong');
+        fb.textContent = `That was ${correct.char} (${correct.pinyin})`; fb.className = 'feedback-bar bad';
+        grid.querySelectorAll('.opt-btn').forEach((b,i) => { if (opts[i].char === correct.char) b.classList.add('correct'); });
+        vocabState.wrong++; vocabState.streak = 0;
+        document.getElementById('fc-char').textContent = correct.char;
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function nextCard() {
+  markToday();
+  if (vocabState.idx >= vocabState.cards.length - 1) { showVocabDone(); return; }
+  vocabState.idx++;
+  vocabState.revealed = false; vocabState.answered = false;
+  renderVocabCard();
+}
+function prevCard() {
+  if (vocabState.idx > 0) { vocabState.idx--; vocabState.revealed = false; vocabState.answered = false; renderVocabCard(); }
+}
+function showVocabDone() {
+  document.getElementById('vocab-main').style.display = 'none';
+  const done = document.getElementById('vocab-done');
+  done.classList.add('show');
+  document.getElementById('vocab-done-score').textContent = `${vocabState.correct}/${vocabState.cards.length}`;
+  const pct = vocabState.cards.length ? Math.round(vocabState.correct/vocabState.cards.length*100) : 0;
+  document.getElementById('vocab-done-msg').textContent = pct >= 80 ? '非常好！Excellent!' : pct >= 60 ? '好！Good progress!' : '加油！Keep practicing!';
+}
+function restartVocab() {
+  document.getElementById('vocab-done').classList.remove('show');
+  document.getElementById('vocab-main').style.display = '';
+  setVocabLesson(vocabState.lesson);
+}
+
+function speakWord() { speak(vocabState.cards[vocabState.idx]?.char); }
+
+// ════════════════════════════════════════════════
+// BUILDER MODULE
+// ════════════════════════════════════════════════
+let wbState = {exercises: shuffle([...WORD_EXERCISES]), idx:0, placed:[], score:0};
+let sbState = {exercises: shuffle([...SENTENCE_EXERCISES]), idx:0, placed:[], showPinyin:false, score:0};
+
+function initBuild() {
+  wbLoad();
+  sbLoad();
+  renderDrills();
+}
+
+function switchBuilderTab(tab) {
+  document.querySelectorAll('.builder-tab').forEach((t,i) => t.classList.toggle('active', ['words','sentences','drills'][i] === tab));
+  document.querySelectorAll('.builder-panel').forEach((p,i) => p.classList.toggle('active', ['panel-words','panel-sentences','panel-drills'][i] === 'panel-'+tab));
+}
+
+// ── WORD BUILDER ──
+function wbLoad() {
+  const ex = wbState.exercises[wbState.idx];
+  document.getElementById('wb-target').textContent = `TARGET: ${ex.meaning} (${ex.pinyin})`;
+  document.getElementById('wb-eng').textContent = '';
+  document.getElementById('wb-result').textContent = '';
+  wbState.placed = [];
+  renderWbBank(ex);
+  renderWbPlaced();
+  document.getElementById('wb-idx').textContent = wbState.idx + 1;
+  document.getElementById('wb-total').textContent = wbState.exercises.length;
+  document.getElementById('wb-score').textContent = wbState.score;
+}
+function renderWbBank(ex) {
+  const chars = shuffle([...ex.chars]);
+  const bank = document.getElementById('wb-bank');
+  bank.innerHTML = '';
+  chars.forEach((ch, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'bank-char';
+    btn.textContent = ch;
+    btn.dataset.idx = i;
+    btn.onclick = () => wbPickChar(ch, btn, i);
+    bank.appendChild(btn);
+  });
+}
+function wbPickChar(ch, btn, bankIdx) {
+  if (btn.classList.contains('used')) return;
+  btn.classList.add('used');
+  wbState.placed.push({ch, bankIdx});
+  renderWbPlaced();
+}
+function renderWbPlaced() {
+  const el = document.getElementById('wb-placed');
+  el.innerHTML = '';
+  if (!wbState.placed.length) { el.innerHTML = '<span class="wb-placeholder">tap characters below →</span>'; return; }
+  wbState.placed.forEach((item, i) => {
+    const span = document.createElement('span');
+    span.className = 'wb-char-placed';
+    span.textContent = item.ch;
+    span.onclick = () => wbRemoveChar(i);
+    el.appendChild(span);
+  });
+}
+function wbRemoveChar(i) {
+  const removed = wbState.placed.splice(i, 1)[0];
+  const bankChars = document.getElementById('wb-bank').querySelectorAll('.bank-char');
+  bankChars.forEach(b => { if (parseInt(b.dataset.idx) === removed.bankIdx) b.classList.remove('used'); });
+  renderWbPlaced();
+}
+function wbClear() {
+  wbState.placed = [];
+  document.querySelectorAll('#wb-bank .bank-char').forEach(b => b.classList.remove('used'));
+  renderWbPlaced();
+  document.getElementById('wb-result').textContent = '';
+}
+function wbHint() {
+  const ex = wbState.exercises[wbState.idx];
+  document.getElementById('wb-result').textContent = '💡 ' + ex.target.split('').join(' + ');
+  document.getElementById('wb-result').className = 'wb-result';
+  document.getElementById('wb-result').style.color = 'var(--warn)';
+}
+function wbCheck() {
+  const ex = wbState.exercises[wbState.idx];
+  const answer = wbState.placed.map(p => p.ch).join('');
+  const res = document.getElementById('wb-result');
+  if (answer === ex.target) {
+    res.textContent = '✓ 正确！ — ' + ex.meaning; res.className = 'wb-result ok';
+    wbState.score += 5; document.getElementById('wb-score').textContent = wbState.score;
+    addDailyScore(5, 0);
+    speak(ex.target);
+    setTimeout(wbNext, 1200);
+  } else {
+    res.textContent = `✗ Try again. You wrote: ${answer || '(nothing)'}`;
+    res.className = 'wb-result bad';
+  }
+}
+function wbNext() {
+  wbState.idx = (wbState.idx + 1) % wbState.exercises.length;
+  if (wbState.idx === 0) wbState.exercises = shuffle([...WORD_EXERCISES]);
+  wbLoad();
+  markToday();
+}
+
+// ── SENTENCE BUILDER ──
+function sbLoad() {
+  const ex = sbState.exercises[sbState.idx];
+  document.getElementById('sb-eng').textContent = ex.english;
+  document.getElementById('sb-hint').textContent = '💡 ' + ex.hint;
+  sbState.placed = [];
+  sbState.showPinyin = false;
+  document.getElementById('sb-py-toggle').textContent = 'show pinyin';
+  renderSbBank(ex);
+  renderSbConstruction();
+  document.getElementById('sb-result').textContent = '';
+  document.getElementById('sb-idx').textContent = sbState.idx + 1;
+  document.getElementById('sb-total').textContent = sbState.exercises.length;
+  document.getElementById('sb-score').textContent = sbState.score;
+}
+function renderSbBank(ex) {
+  const allWords = shuffle([...ex.words, ...(ex.extra || [])]);
+  const bank = document.getElementById('sb-word-bank');
+  bank.innerHTML = '';
+  allWords.forEach((w, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'sb-word';
+    btn.dataset.bankIdx = i;
+    const zh = document.createElement('span');
+    zh.textContent = w;
+    btn.appendChild(zh);
+    if (sbState.showPinyin) {
+      const found = ALL_VOCAB.find(v => v.char === w);
+      if (found) { const sub = document.createElement('span'); sub.className = 'sb-word-sub'; sub.textContent = found.pinyin; btn.appendChild(sub); }
+    }
+    btn.onclick = () => sbPickWord(w, btn, i);
+    bank.appendChild(btn);
+  });
+}
+function sbPickWord(w, btn, bankIdx) {
+  if (btn.classList.contains('used')) return;
+  btn.classList.add('used');
+  sbState.placed.push({w, bankIdx});
+  renderSbConstruction();
+}
+function renderSbConstruction() {
+  const el = document.getElementById('sb-construction');
+  el.innerHTML = '';
+  if (!sbState.placed.length) { el.innerHTML = '<span style="color:var(--faint);font-family:var(--font-mono);font-size:.75rem">tap words below to build the sentence</span>'; return; }
+  sbState.placed.forEach((item, i) => {
+    const span = document.createElement('span');
+    span.className = 'sb-word-placed';
+    span.textContent = item.w;
+    span.onclick = () => sbRemoveWord(i);
+    el.appendChild(span);
+  });
+}
+function sbRemoveWord(i) {
+  const removed = sbState.placed.splice(i, 1)[0];
+  document.querySelectorAll('#sb-word-bank .sb-word').forEach(b => {
+    if (parseInt(b.dataset.bankIdx) === removed.bankIdx) b.classList.remove('used');
+  });
+  renderSbConstruction();
+}
+function sbClear() {
+  sbState.placed = [];
+  document.querySelectorAll('#sb-word-bank .sb-word').forEach(b => b.classList.remove('used'));
+  renderSbConstruction();
+  document.getElementById('sb-result').textContent = '';
+}
+function toggleSbPinyin() {
+  sbState.showPinyin = !sbState.showPinyin;
+  document.getElementById('sb-py-toggle').textContent = sbState.showPinyin ? 'hide pinyin' : 'show pinyin';
+  renderSbBank(sbState.exercises[sbState.idx]);
+}
+function sbCheck() {
+  const ex = sbState.exercises[sbState.idx];
+  const answer = sbState.placed.map(p => p.w).join('');
+  const res = document.getElementById('sb-result');
+  const clean = s => s.replace(/[。？！，、]/g,'');
+  if (clean(answer) === clean(ex.chinese)) {
+    res.textContent = '✓ 正确！Perfect!'; res.className = 'wb-result ok';
+    sbState.score += 10; document.getElementById('sb-score').textContent = sbState.score;
+    addDailyScore(10, 0);
+    speak(ex.chinese.replace(/[。？！]/g,''));
+    setTimeout(sbNext, 1500);
+  } else {
+    res.textContent = `✗ Not quite. Try again! (Answer: ${ex.chinese})`;
+    res.className = 'wb-result bad';
+  }
+}
+function sbNext() {
+  sbState.idx = (sbState.idx + 1) % sbState.exercises.length;
+  if (sbState.idx === 0) sbState.exercises = shuffle([...SENTENCE_EXERCISES]);
+  sbLoad();
+  markToday();
+}
+
+// ── Q&A DRILLS ──
+function renderDrills() {
+  const el = document.getElementById('drill-cards');
+  el.innerHTML = '';
+  DRILLS.forEach((drill, i) => {
+    const card = document.createElement('div');
+    card.className = 'drill-card';
+    card.innerHTML = `
+      <div class="drill-q" onclick="speak('${drill.chinese.replace(/'/g,"\\'")}');" style="cursor:pointer" title="click to hear">${drill.chinese}</div>
+      <div class="drill-pinyin">${drill.pinyin}</div>
+      <div class="drill-eng">${drill.english}</div>
+      <div class="drill-resp">
+        <label>YOUR RESPONSE (type or speak aloud):</label>
+        <input type="text" placeholder="type a response in English or Chinese…" id="drill-input-${i}">
+        <div class="drill-check">
+          <button class="wb-btn" onclick="speak('${drill.chinese.replace(/'/g,"\\'")}')">▶ hear question</button>
+          <button class="wb-btn check" onclick="checkDrill(${i})" style="margin-left:.5rem">submit</button>
+        </div>
+        <div class="wb-result" id="drill-result-${i}"></div>
+      </div>`;
+    el.appendChild(card);
+  });
+}
+function checkDrill(i) {
+  const input = document.getElementById(`drill-input-${i}`).value.trim();
+  const res = document.getElementById(`drill-result-${i}`);
+  if (input.length > 0) {
+    res.textContent = '✓ Submitted — practice your spoken response aloud too!';
+    res.className = 'wb-result ok';
+    addDailyScore(5, 0);
+    markToday();
+  } else {
+    res.textContent = 'Type something first!';
+    res.className = 'wb-result bad';
+  }
+}
+
+// ════════════════════════════════════════════════
+// IMPORT MODULE
+// ════════════════════════════════════════════════
+function renderImport() {
+  const el = document.getElementById('imported-files');
+  el.innerHTML = '';
+  if (!STATE.importedFiles || !STATE.importedFiles.length) {
+    el.innerHTML = '<div style="font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem">No files imported yet.</div>';
+    return;
+  }
+  STATE.importedFiles.forEach((f, i) => {
+    const row = document.createElement('div');
+    row.className = 'imported-file';
+    row.innerHTML = `<span class="name">${f.name}</span><span class="count">${f.count} words</span><button class="del" onclick="removeImport(${i})">✕</button>`;
+    el.appendChild(row);
+  });
+}
+
+function handleFileInput(ev) { const f = ev.target.files[0]; if (f) readJsonFile(f); }
+function handleDrop(ev) {
+  ev.preventDefault();
+  document.getElementById('import-zone').classList.remove('drag');
+  const f = ev.dataTransfer.files[0];
+  if (f && f.name.endsWith('.json')) readJsonFile(f);
+}
+function readJsonFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const vocab = Array.isArray(data) ? data : (data.vocabulary || []);
+      if (!vocab.length || !vocab[0].char) { alert('Invalid schema. Check the expected format below.'); return; }
+      if (!STATE.importedFiles) STATE.importedFiles = [];
+      if (!STATE.importedVocab) STATE.importedVocab = [];
+      STATE.importedFiles.push({name: file.name, count: vocab.length});
+      STATE.importedVocab.push(...vocab);
+      ALL_VOCAB = [...BASE_VOCAB, ...STATE.importedVocab];
+      saveState();
+      renderImport();
+      alert(`✓ Imported ${vocab.length} words from ${file.name}!`);
+    } catch { alert('Could not parse JSON. Check the file.'); }
+  };
+  reader.readAsText(file);
+}
+function removeImport(i) {
+  if (!confirm('Remove this file and its vocabulary?')) return;
+  STATE.importedFiles.splice(i, 1);
+  STATE.importedVocab = [];
+  STATE.importedFiles.forEach(f => {});
+  saveState();
+  ALL_VOCAB = [...BASE_VOCAB, ...(STATE.importedVocab || [])];
+  renderImport();
+  alert('File removed. Reload the page to fully refresh vocabulary.');
+}
+function resetProgress() {
+  if (!confirm('Reset ALL progress? This cannot be undone.')) return;
+  localStorage.removeItem('lcm_state');
+  location.reload();
+}
+
+// ════════════════════════════════════════════════
+// SPEECH
+// ════════════════════════════════════════════════
+function speak(text) {
+  if (!text || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'zh-CN'; utt.rate = 0.8; utt.pitch = 1;
+  const el = document.getElementById('fc-char');
+  if (el) { el.classList.add('speaking'); utt.onend = () => el.classList.remove('speaking'); utt.onerror = () => el.classList.remove('speaking'); }
+  const voices = speechSynthesis.getVoices();
+  const zh = voices.find(v => v.lang === 'zh-CN' || v.lang === 'zh' || v.lang.startsWith('zh'));
+  if (zh) utt.voice = zh;
+  speechSynthesis.speak(utt);
+}
+speechSynthesis.addEventListener('voiceschanged', () => {});
+
+// ════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════
+function shuffle(arr) { return [...arr].sort(() => Math.random() - .5); }
+
+// ════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════
+markToday();
+renderHome();
+</script>
+</body>
+</html>
